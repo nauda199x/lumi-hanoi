@@ -1,0 +1,49 @@
+name: Import verified photos for Thue3N.119
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/import-thue3n119-photos.yml"
+permissions:
+  contents: read
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy exact CTV apartment photos to pending listing
+        run: |
+          python - <<'PY'
+          import re, urllib.request, urllib.error, time
+          from pathlib import Path
+          cfg=Path('assets/js/marketplace-config.js').read_text()
+          base=re.search(r'supabaseUrl:\s*"([^"]+)"',cfg).group(1).rstrip('/')
+          key=re.search(r'supabasePublishableKey:\s*"([^"]+)"',cfg).group(1)
+          listing='ddc964f6-27c7-4ad0-8ca9-8e9b7af4ab92'
+          ids=['11f4y90zKBKFUU7KSl0wU6k1H5HwIYo7i','1Ew3KhoAVyNqomGC60F3Zmb9ZN2zvyjbE','1SiXGctr_YJ8dUwMcwuUaTF79Y-MTsXnE','1PXGEVRJHPjqVXd6jvEccVzHU80OR4Yx7']
+          photos=[]
+          for fid in ids:
+              for url in (f'https://drive.google.com/uc?export=download&id={fid}',f'https://drive.google.com/thumbnail?id={fid}&sz=w1600'):
+                  try:
+                      req=urllib.request.Request(url,headers={'User-Agent':'Mozilla/5.0'})
+                      with urllib.request.urlopen(req,timeout=30) as res:
+                          data=res.read(5*1024*1024+1)
+                      if data[:3]==b'\xff\xd8\xff' and 10000<len(data)<=5*1024*1024:
+                          photos.append(data)
+                          break
+                  except Exception as e:
+                      print('Download retry:',str(e)[:120])
+              else:
+                  raise RuntimeError('Unable to retrieve exact JPEG')
+          assert len(photos)==4
+          for n,data in enumerate(photos,1):
+              path=f'pending/{listing}/{n:02d}.jpg'
+              req=urllib.request.Request(f'{base}/storage/v1/object/listing-images/{path}',data=data,method='POST',headers={'apikey':key,'Content-Type':'image/jpeg','x-upsert':'false'})
+              try:
+                  with urllib.request.urlopen(req,timeout=40) as res:
+                      assert res.status in (200,201)
+              except urllib.error.HTTPError as e:
+                  if e.code!=409: raise
+              print('Uploaded',path,len(data))
+          PY
