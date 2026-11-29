@@ -193,11 +193,16 @@ def main() -> int:
             if (not img.get("width") or not img.get("height")) and not verified_drive:
                 errors.append(f"image missing dimensions: {path.relative_to(ROOT)} {src}")
             parsed=urlparse(src)
-            if parsed.scheme in ("http", "https"):
+            # First-party absolute HTTPS image URLs are not external hotlinks.
+            # Apply exactly the same containment and existence checks as for
+            # root-relative images; never whitelist a hostname without checking the file.
+            first_party = parsed.scheme == "https" and parsed.netloc == HOST
+            if (parsed.scheme or parsed.netloc) and not first_party:
                 if not verified_drive and not marketplace_storage:
                     errors.append(f"external image hotlink: {path.relative_to(ROOT)} {src}")
             elif src:
-                target=ROOT/src.lstrip("/") if src.startswith("/") else path.parent/src
+                media_path=unquote(parsed.path)
+                target=ROOT/media_path.lstrip("/") if media_path.startswith("/") else path.parent/media_path
                 try: target.resolve().relative_to((ROOT/"assets/media").resolve())
                 except ValueError: errors.append(f"image outside valid local media: {path.relative_to(ROOT)} {src}")
                 if not target.is_file(): errors.append(f"missing image: {path.relative_to(ROOT)} {src}")
