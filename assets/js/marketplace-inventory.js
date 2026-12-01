@@ -100,13 +100,18 @@
   const initials=name=>String(name||"").trim().split(/\s+/).filter(p=>/[\p{L}\p{N}]/u.test(p)).slice(-2).map(p=>p.match(/[\p{L}\p{N}]/u)[0]).join("").toLocaleUpperCase("vi");
   const rowFor=(listing,index)=>{
     const row=el("article","inventory-row");
+    const vip=Boolean(listing.is_featured);if(vip)row.dataset.vip="true";
     const url=api.listingUrl(listing);
     const media=el("a","inventory-media");media.href=url;media.setAttribute("aria-label",`Xem ${listing.title||"căn hộ"}`);
     const images=[...(listing.listing_images||[])].filter(i=>i.storage_path).sort((a,b)=>Number(a.sort_order)-Number(b.sort_order));
     const referenceOnly=!images.length&&(listing.listing_code==="LH-T3N57"||String(listing.slug||"").endsWith("-lh-t3n57"));
     const placeholder=el("span","inventory-placeholder",images.length?"Đang tải ảnh…":referenceOnly?"Đang tải ảnh dự án…":"Chưa có ảnh");
     media.append(placeholder);
-    if(images.length){
+    if(vip&&images.length){
+      const preview=images.slice(0,4);const gallery=el("span","inventory-vip-gallery");gallery.dataset.photos=String(preview.length);
+      preview.forEach((item,i)=>{const cell=el("span","inventory-vip-photo");const image=el("img");const original=api.imageUrl(item.storage_path);image.src=i===0?original:imageSource(original);image.alt=item.alt_text||`Ảnh ${i+1} – ${listing.title||"Lumi Hà Nội"}`;image.width= i===0?960:560;image.height=i===0?640:420;image.loading=index===0&&i===0?"eager":"lazy";image.decoding="async";protectImage(image,original);cell.append(image);gallery.append(cell);});
+      media.append(gallery);const counter=el("span","inventory-image-count");counter.append(icon("image"),document.createTextNode(`${images.length} ảnh`));media.append(counter);
+    }else if(images.length){
       const image=el("img");const original=api.imageUrl(images[0].storage_path);
       image.src=imageSource(original);image.alt=images[0].alt_text||listing.title||"Ảnh căn hộ Lumi Hanoi";
       image.width=560;image.height=420;image.loading=index===0?"eager":"lazy";image.decoding="async";
@@ -124,7 +129,7 @@
       media.append(image,el("span","inventory-image-count","Ảnh dự án (tham khảo)"));
     }
     const info=el("div","inventory-info");
-    if(listing.is_featured)info.append(el("span","listing-badge listing-badge--featured","📌 Tin ghim"));
+    if(vip){const badge=el("span","inventory-vip-badge");badge.append(el("span","inventory-vip-diamond","◆"),el("span","","TIN VIP"));media.append(badge);}
     const place=[listing.phase,listing.tower].filter(Boolean).join(" · ");
     if(place){const location=el("p","inventory-location");location.title=place;location.append(icon("pin"),el("span","",place));info.append(location);}
     const heading=el("h3");const title=el("a","",listing.title||"Xem căn hộ");title.href=url;title.title=listing.title||"";heading.append(title);info.append(heading);

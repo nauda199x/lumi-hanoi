@@ -179,7 +179,7 @@
     const contactCell=el('td');contactCell.append(el('span','admin-person',row.poster_name));
     const phone=el('a','admin-phone',row.contact_phone);phone.href=`tel:${String(row.contact_phone||'').replace(/[^+0-9]/g,'')}`;contactCell.append(phone);
     const state=currentStatus(row),stateCell=el('td'),stack=el('div','admin-status-stack');stack.append(pill(statuses[state]||state,state));
-    if(row.is_featured&&state==='approved')stack.append(pill('Ghim vị trí 1','featured'));
+    if(row.is_featured&&state==='approved')stack.append(pill('VIP · Top 1','featured'));
     if(row.open_reports?.length)stack.append(pill('Có báo cáo','reported'));
     if(state==='rejected'&&row.moderation_reason)stack.append(el('span','admin-moderation-reason',`Lý do: ${moderationLabels[row.moderation_reason]||'Khác'}`));
     if(operationErrors.has(row.id))stack.append(el('span','admin-operation-error',`Chưa xử lý: ${operationErrors.get(row.id)}`));
@@ -189,7 +189,7 @@
     if(row.bumped_at)time.append(el('span','',`Đẩy top: ${date(row.bumped_at,true)}`));
     const actionCell=el('td'),actions=el('div','admin-row-actions');actions.append(button('Xem / sửa',()=>openEdit(row),'btn btn-small'));
     if(state==='approved'&&row.contact_public){
-      actions.append(button(row.is_featured?'Bỏ ghim':'📌 Ghim top 1',()=>perform([row],row.is_featured?'unfeature':'feature'),'btn btn-small'));
+      actions.append(button(row.is_featured?'Bỏ VIP':'◆ Ghim VIP top 1',()=>perform([row],row.is_featured?'unfeature':'feature'),'btn btn-small'));
       if(!row.is_featured)actions.append(button('↑ Đẩy lên top',()=>perform([row],'bump'),'btn btn-small'));
     }
     if(state==='pending')actions.append(button('Duyệt',()=>perform([row],'approve'),'btn btn-small btn-primary'));

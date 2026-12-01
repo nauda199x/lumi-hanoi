@@ -44,7 +44,19 @@ def render_row(g, listing, index=0):
     reference_only = not images and listing.get("listing_code") == "LH-T3N57"
     media = ('<span class="inventory-placeholder">Đang tải ảnh…</span>' if images
              else ("" if reference_only else '<span class="inventory-placeholder">Chưa có ảnh</span>'))
-    if images:
+    vip = bool(listing.get("is_featured"))
+    if vip and images:
+        preview = images[:4]
+        cells = []
+        for i, item in enumerate(preview):
+            original = g.storage_url(item["storage_path"])
+            source = original if i == 0 else getattr(g, "INVENTORY_THUMBNAILS", {}).get(original, original)
+            alt = esc(item.get("alt_text") or listing.get("title") or "Ảnh căn hộ Lumi Hanoi")
+            loading = "eager" if index == 0 and i == 0 else "lazy"
+            cells.append(f'<span class="inventory-vip-photo"><img src="{esc(source)}" data-inventory-original="{esc(original)}" alt="{alt}" width="{960 if i == 0 else 560}" height="{640 if i == 0 else 420}" loading="{loading}" decoding="async"></span>')
+        media += f'<span class="inventory-vip-gallery" data-photos="{len(preview)}">' + "".join(cells) + '</span>'
+        media += f'<span class="inventory-image-count">{icon("image")}{len(images)} ảnh</span>'
+    elif images:
         original = g.storage_url(images[0]["storage_path"])
         thumbnail = getattr(g, "INVENTORY_THUMBNAILS", {}).get(original, original)
         media += (f'<img src="{esc(thumbnail)}" data-inventory-original="{esc(original)}" '
@@ -59,8 +71,8 @@ def render_row(g, listing, index=0):
     media += '<span class="inventory-status">' + ("CHO THUÊ" if rental else "MUA BÁN") + '</span>'
     place = " · ".join(str(listing[k]) for k in ("phase", "tower") if listing.get(k))
     info = f'<p class="inventory-location" title="{esc(place)}">{icon("pin")}<span>{esc(place)}</span></p>' if place else ""
-    if listing.get("is_featured"):
-        info += '<span class="listing-badge listing-badge--featured">📌 Tin ghim</span>'
+    if vip:
+        media += '<span class="inventory-vip-badge"><span class="inventory-vip-diamond">◆</span><span>TIN VIP</span></span>'
     info += f'<h3><a href="{url}" title="{title}">{title}</a></h3>'
     specs = [("area", f'{g.format_area(listing["area_sqm"])} m²' if g.numeric(listing.get("area_sqm")) else ""),
              ("bed", g.clean(listing.get("unit_type"))),
@@ -94,7 +106,8 @@ def render_row(g, listing, index=0):
                    f'{icon("phone")}<span class="inventory-phone">{esc(phone)}</span><span class="inventory-call-label">Gọi</span></a>'
                    f'<a class="inventory-zalo" href="https://zalo.me/{zalo_phone}" target="_blank" rel="noopener">Zalo</a>')
     actions += f'<a class="inventory-view" href="{url}"><span>Xem chi tiết</span><span>→</span></a>'
-    return (f'<article class="inventory-row" data-static-listing-card><a class="inventory-media" href="{url}" aria-label="Xem {title}">{media}</a>'
+    vip_attr = ' data-vip="true"' if vip else ""
+    return (f'<article class="inventory-row" data-static-listing-card{vip_attr}><a class="inventory-media" href="{url}" aria-label="Xem {title}">{media}</a>'
             f'<div class="inventory-info">{info}</div><div class="inventory-price">{price}</div>'
             f'<div class="inventory-poster">{avatar}<div>{person}</div></div><div class="inventory-actions">{actions}</div></article>')
 
@@ -121,6 +134,7 @@ def render_pager(page, pages, listing_type="sale"):
 
 
 def render_inventory_page(g, template, rows, page, pages, listing_type="sale"):
+    template = re.sub(r"(marketplace-inventory\.(?:css|js))\?v=[^\"]+", r"\1?v=20261201-vip", template)
     total = len(rows)
     start = (page - 1) * PAGE_SIZE
     selected = rows[start:start + PAGE_SIZE]

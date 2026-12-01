@@ -142,7 +142,7 @@
     }
     if(listing.is_featured){
       const badges=el("div","listing-badges");
-      badges.append(el("span","listing-badge listing-badge--featured","Tin nổi bật"));
+      badges.append(el("span","listing-badge listing-badge--featured","TIN VIP"));
       media.append(badges);
     }
 

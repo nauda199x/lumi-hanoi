@@ -54,7 +54,7 @@ def main():
             first_urls = list(dict.fromkeys(link["href"] for link in first.links if "/qa-listing-" in link.get("href", "")))
             assert first_urls[0].endswith("/qa-listing-0001/")
             assert first_urls[1].endswith("/qa-listing-0000/")
-            assert "Tin ghim" in target.read_text()
+            assert "TIN VIP" in target.read_text()
             assert "Đăng 01/08/2026" in target.read_text(), "The promoted card retains its original date"
             seen = set()
             for n in range(1, 7):
@@ -84,6 +84,14 @@ def main():
             assert 'data-listing-state hidden' not in target.read_text()
             assert not (root / segment / "page/2").exists()
 
+    for count in (0, 1, 2, 3, 4, 7):
+        pics = [dict(storage_path=f"qa/{i}.jpg", sort_order=i) for i in range(count)]
+        vip_row = dict(rows[1], listing_images=pics)
+        raw = inv.render_row(gen, vip_row)
+        assert 'data-vip="true"' in raw and "TIN VIP" in raw
+        assert len(Page(raw).images) == min(count, 4)
+        assert ('class="inventory-vip-gallery"' in raw) == bool(count)
+        assert 'data-vip="true"' not in inv.render_row(gen, dict(vip_row, is_featured=False))
     rental = inv.render_row(gen, dict(rows[0], listing_type="rent", price_vnd=10000000))
     assert "triệu/tháng" in rental and "tr/m²" not in rental, "Rental cards show monthly total only"
     assert '/cho-thue-lumi-hanoi/qa-listing-' in rental

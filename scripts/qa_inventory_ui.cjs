@@ -169,3 +169,16 @@ test('cached live nodes preserve the original-image recovery handler',async()=>{
   await f.retry();await f.fail();img.emit('error');assert.equal(img.src,'cover.jpg');
 });
 
+
+test('VIP preview uses up to four real photos, with a dedicated badge and normal cards untouched',async()=>{
+  for(const count of [0,1,2,3,4,7]){
+    const f=fixture();const pics=Array.from({length:count},(_,i)=>({storage_path:'image-'+i+'.jpg',sort_order:i}));
+    await f.succeed([{...listing('vip'),is_featured:true,listing_images:pics},{...listing('normal'),listing_images:pics}],2);
+    const [vip,normal]=f.rows();
+    assert.equal(vip.dataset.vip,'true');assert.match(vip.textContent,/TIN VIP/);
+    assert.equal(vip.all().filter(n=>n.tagName==='img').length,Math.min(count,4));
+    assert.equal(normal.dataset.vip,undefined);
+    assert.equal(normal.all().filter(n=>n.tagName==='img').length,Math.min(count,1));
+    if(count)assert.match(vip.textContent,new RegExp(count+' ảnh'));
+  }
+});
