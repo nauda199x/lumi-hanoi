@@ -260,10 +260,65 @@
       catch(error){show($('[data-dialog-status]'),error.message,true);}finally{saving=false;setEditBusy(false);}
     },'btn btn-small'));
   };
-  const setEditBusy=value=>dialog.querySelectorAll('input,select,textarea,button').forEach(node=>node.disabled=value);
+  const imageInput=$('[data-admin-image-input]'),imageUpload=$('[data-admin-image-upload]');
+  const syncImageUpload=()=>{
+    const max=Number(api.config.maxImages||12),count=editing?.listing_images?.length||0;
+    const remaining=Math.max(0,max-count),selected=Array.from(imageInput.files||[]).length;
+    $('[data-admin-image-count]').textContent=count+'/'+max+' ảnh · Có thể thêm '+remaining+' ảnh'+(selected?' · Đã chọn '+selected+' ảnh':'');
+    imageInput.disabled=saving||!editing||!remaining;
+    imageUpload.disabled=saving||!editing||!remaining||!selected||selected>remaining;
+  };
+  const setEditBusy=value=>{dialog.querySelectorAll('input,select,textarea,button').forEach(node=>node.disabled=value);syncImageUpload();};
+  const prepareAdminPhoto=async file=>{
+    const allowed=['image/jpeg','image/png','image/webp'];
+    const target=Number(api.config.targetImageBytes||230*1024),max=Number(api.config.maxImageBytes||5*1024*1024);
+    if(!file.size||file.size>40*1024*1024)throw new Error('Ảnh trống hoặc lớn hơn 40 MB: '+file.name);
+    if(allowed.includes(file.type)&&file.size<=target)return file;
+    if(!allowed.includes(file.type)&&!['image/heic','image/heif'].includes(file.type)&&! /\.(heic|heif)$/i.test(file.name||''))throw new Error('Định dạng ảnh không hỗ trợ: '+file.name);
+    const url=URL.createObjectURL(file);
+    try{
+      const image=await new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error('Không đọc được ảnh '+file.name+'. Hãy lưu dưới dạng JPG.'));img.src=url;});
+      let dimension=Number(api.config.targetImageMaxDimension||1280);
+      let quality=Number(api.config.targetImageQuality||.70);
+      for(let i=0;i<6;i++){
+        const scale=Math.min(1,dimension/Math.max(image.naturalWidth,image.naturalHeight));
+        const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+        const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)throw new Error('Trình duyệt không hỗ trợ nén ảnh.');
+        ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0,canvas.width,canvas.height);
+        const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Không nén được ảnh.')),'image/jpeg',quality));
+        canvas.width=1;canvas.height=1;
+        if(blob.size<=target||(i===5&&blob.size<=max))return blob;
+        dimension=Math.max(800,Math.round(dimension*.88));quality=Math.max(.5,quality-.05);
+      }
+      throw new Error('Ảnh quá lớn sau khi nén: '+file.name);
+    }finally{URL.revokeObjectURL(url);}
+  };
+  imageInput.addEventListener('change',()=>{
+    syncImageUpload();
+    if((imageInput.files?.length||0)>Math.max(0,Number(api.config.maxImages||12)-(editing?.listing_images?.length||0)))show($('[data-dialog-status]'),'Số ảnh đã chọn vượt quá số chỗ còn lại. Hãy chọn lại.',true);
+    else show($('[data-dialog-status]'),'');
+  });
+  imageUpload.addEventListener('click',async()=>{
+    if(saving||!editing||!loggedIn)return;
+    const selected=Array.from(imageInput.files||[]),listingId=editing.id;
+    if(!selected.length||selected.length+(editing.listing_images||[]).length>Number(api.config.maxImages||12))return;
+    saving=true;setEditBusy(true);
+    try{
+      const prepared=[];
+      for(const file of selected){show($('[data-dialog-status]'),'Đang chuẩn bị ảnh '+(prepared.length+1)+'/'+selected.length+'…');prepared.push(await prepareAdminPhoto(file));}
+      const updated=await api.appendAdminListingImages(editing,prepared,{onProgress:(done,total)=>show($('[data-dialog-status]'),'Đang tải ảnh '+done+'/'+total+'…')});
+      editing.updated_at=updated.updated_at;editing.listing_images=updated.listing_images||[];
+      imageInput.value='';renderListingImages();show($('[data-dialog-status]'),'Đã thêm '+selected.length+' ảnh. Tin đăng và ảnh cũ vẫn được giữ nguyên.');
+      void load(true);void syncSeo('listing_images_added');
+    }catch(error){
+      try{const latest=await api.getAdminListing(listingId);if(editing?.id===listingId){editing.updated_at=latest.updated_at;editing.listing_images=latest.listing_images||[];renderListingImages();}}catch{}
+      show($('[data-dialog-status]'),'Không thể hoàn tất thêm ảnh: '+error.message,true);
+    }finally{saving=false;setEditBusy(false);}
+  });
   const renderListingImages=()=>{
     const gallery=$('[data-dialog-images]');gallery.replaceChildren();
     const images=editing?.listing_images||[];
+    syncImageUpload();
     if(!images.length){gallery.append(el('span','muted','Tin chưa có ảnh đính kèm.'));return;}
     images.forEach((image,index)=>{
       const card=el('div','admin-image-card');
@@ -307,7 +362,7 @@
     }finally{saving=false;setEditBusy(false);}
   };
   const openEdit=async row=>{
-    if(busy||loading)return;const id=++editRequestId;editing=null;editForm.reset();$('[data-dialog-content]').hidden=true;
+    if(busy||loading)return;const id=++editRequestId;editing=null;editForm.reset();imageInput.value='';syncImageUpload();$('[data-dialog-content]').hidden=true;
     $('[data-dialog-code]').textContent=row.listing_code;show($('[data-dialog-status]'),'Đang tải đầy đủ nội dung tin…');dialog.showModal();
     try{
       const full=await api.getAdminListing(row.id);if(id!==editRequestId||!dialog.open||!loggedIn)return;
@@ -338,7 +393,7 @@
   editForm.elements.price.addEventListener('input',updatePricePreview);
   dialog.querySelectorAll('[data-dialog-close]').forEach(node=>node.addEventListener('click',()=>{if(!saving)dialog.close();}));
   dialog.addEventListener('cancel',event=>{if(saving)event.preventDefault();});
-  dialog.addEventListener('close',()=>{editRequestId++;editing=null;});
+  dialog.addEventListener('close',()=>{editRequestId++;editing=null;imageInput.value='';syncImageUpload();});
   filters.addEventListener('submit',event=>{event.preventDefault();changeFilters();});
   filters.elements.keyword.addEventListener('input',()=>changeFilters(350));
   filters.addEventListener('change',event=>{if(event.target.name==='phase')updateTowers(filters,'',true);if(event.target.name!=='keyword')changeFilters();});

@@ -8,7 +8,7 @@ const sessionKey='lumi_marketplace_admin_session';
 function fixture({session=true,admin=true,handler}={}){
   const calls=[],memory=new Map();
   if(session)memory.set(sessionKey,JSON.stringify({access_token:'test-admin-token',refresh_token:'test-refresh',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:'admin-id'}}));
-  const sandbox={window:{LUMI_MARKETPLACE_CONFIG:{supabaseUrl:'https://test.invalid',supabasePublishableKey:'test-public-key',listingLifetimeDays:45}},sessionStorage:{getItem:key=>memory.get(key),setItem:(key,value)=>memory.set(key,value),removeItem:key=>memory.delete(key)},URLSearchParams,Blob,ArrayBuffer,AbortController,console,
+  const sandbox={window:{LUMI_MARKETPLACE_CONFIG:{supabaseUrl:'https://test.invalid',supabasePublishableKey:'test-public-key',listingLifetimeDays:45}},sessionStorage:{getItem:key=>memory.get(key),setItem:(key,value)=>memory.set(key,value),removeItem:key=>memory.delete(key)},URLSearchParams,Blob,ArrayBuffer,AbortController,console,crypto:require('node:crypto').webcrypto,
     fetch:async(url,options)=>{
       const call={url:new URL(url),options};calls.push(call);
       let response;
@@ -182,4 +182,30 @@ test('pin is a single admin RPC with optimistic version check',async()=>{
   await assert.rejects(f.api.applyAdminAction([row,{...row,id:'other'}],'feature'),/Chỉ ghim một tin/);
   const pending=await f.api.applyAdminAction([{...row,status:'pending'}],'feature');
   assert.equal(pending.failed.length,1);
+});
+
+test('admin appends images using authenticated uploads and atomic metadata RPC',async()=>{
+  const id='f33e73e5-3772-4e5d-92c7-210dd28b8b93',listing={id,updated_at:'2026-09-01T00:00:00Z',listing_images:[{id:7}]};
+  const f=fixture({handler:({url})=>({rows:url.pathname.endsWith('/append_marketplace_listing_images')?{updated_at:'new',listing_images:[{id:7},{id:8}]}:[]})});
+  const result=await f.api.appendAdminListingImages(listing,[new Blob(['photo'],{type:'image/jpeg'})]);
+  assert.equal(result.listing_images.length,2);
+  const calls=f.calls.filter(c=>c.options.method==='POST');
+  assert.equal(calls.length,2);
+  assert.match(calls[0].url.pathname,/\/storage\/v1\/object\/listing-images\/pending\/.+\/admin-.+\.jpg$/);
+  assert.equal(calls[0].options.headers.Authorization,'Bearer test-admin-token');
+  assert.equal(calls[1].url.pathname,'/rest/v1/rpc/append_marketplace_listing_images');
+  const body=JSON.parse(calls[1].options.body);
+  assert.equal(body.target_listing_id,id);assert.equal(body.expected_updated_at,listing.updated_at);assert.equal(body.images.length,1);
+  assert.equal(listingRequests(f).length,0);
+  const denied=fixture({admin:false});
+  await assert.rejects(denied.api.appendAdminListingImages(listing,[new Blob(['photo'],{type:'image/jpeg'})]));
+  assert.equal(denied.calls.filter(c=>c.options.method==='POST').length,0);
+  await assert.rejects(f.api.appendAdminListingImages({...listing,listing_images:Array(12).fill({})},[new Blob(['photo'],{type:'image/jpeg'})]),/tối đa/);
+});
+test('admin photo append cleans only newly uploaded paths after confirmed RPC failure',async()=>{
+  const listing={id:'f33e73e5-3772-4e5d-92c7-210dd28b8b93',updated_at:'old',listing_images:[{storage_path:'old.jpg'}]};
+  const f=fixture({handler:({url})=>url.pathname.endsWith('/append_marketplace_listing_images')?{status:400,rows:{message:'stale'}}:{rows:[]}});
+  await assert.rejects(f.api.appendAdminListingImages(listing,[new Blob(['photo'],{type:'image/png'})]),/stale/);
+  const cleanup=f.calls.find(c=>c.options.method==='DELETE');
+  assert.ok(cleanup);const paths=JSON.parse(cleanup.options.body).prefixes;assert.equal(paths.length,1);assert.match(paths[0],/admin-.+\.png$/);assert.notEqual(paths[0],'old.jpg');
 });

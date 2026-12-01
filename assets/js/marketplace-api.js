@@ -374,6 +374,39 @@
     const changed=await request(restPath("listing_reports",{listing_id:`eq.${listingId}`,id:`in.(${ids.join(",")})`,resolved_at:"is.null",select:"id"}),{method:"PATCH",body:{resolved_at:new Date().toISOString(),resolved_by:session.user.id},token:session.access_token,headers:{Prefer:"return=representation"}});
     return changed?.length||0;
   };
+  // Upload new photos to the existing listing, then append their metadata atomically.
+  const appendAdminListingImages=async(listing,files,{onProgress}={})=>{
+    const session=await adminToken(),id=cleanText(listing?.id,50);
+    const input=Array.from(files||[]),max=Number(config.maxImages||12);
+    const maxBytes=Number(config.maxImageBytes||5*1024*1024);
+    const extensions={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"};
+    if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)||!listing?.updated_at)throw new MarketplaceError("Hãy mở lại tin trước khi thêm ảnh.",400);
+    if(!input.length||input.length+(listing.listing_images||[]).length>max)throw new MarketplaceError("Mỗi tin tối đa "+max+" ảnh.",400);
+    if(input.some(file=>!extensions[file.type]||!file.size||file.size>maxBytes))throw new MarketplaceError("Chọn ảnh JPG, PNG hoặc WebP dưới 5 MB.",400);
+    const bucket=encodeURIComponent(config.storageBucket||"listing-images"),paths=[];
+    const cleanup=async()=>{if(paths.length)try{await request("/storage/v1/object/"+bucket,{method:"DELETE",body:{prefixes:paths},token:session.access_token});}catch{}};
+    try{
+      for(const file of input){
+        const path="pending/"+id+"/admin-"+crypto.randomUUID()+"."+extensions[file.type];
+        paths.push(path);
+        await request("/storage/v1/object/"+bucket+"/"+path,{method:"POST",body:file,token:session.access_token,headers:{"Content-Type":file.type,"x-upsert":"false"}});
+        onProgress?.(paths.length,input.length);
+      }
+    }catch(error){await cleanup();throw error;}
+    try{
+      return await request(restPath("rpc/append_marketplace_listing_images"),{method:"POST",token:session.access_token,body:{target_listing_id:id,expected_updated_at:listing.updated_at,images:paths}});
+    }catch(error){
+      // A lost response may mean the transaction committed. Read back before
+      // considering deletion; never remove files referenced by a public listing.
+      if(error.status>=400&&error.status<500&&![408,429].includes(error.status)){await cleanup();throw error;}
+      try{
+        const latest=await getAdminListing(id);
+        if(paths.every(path=>latest?.listing_images?.some(image=>image.storage_path===path)))return latest;
+      }catch{}
+      throw new MarketplaceError("Chưa xác nhận được kết quả tải ảnh. Hãy kiểm tra lại thư viện ảnh trước khi thử lại.",503);
+    }
+  };
+
   // Remove one photo only. Updating the parent first provides an optimistic
   // concurrency check and makes the listing's updated_at reflect the edit.
   const deleteListingImage=async(listingId,imageId,expectedUpdatedAt)=>{
@@ -434,7 +467,7 @@
   window.LumiMarketplace={
     config,configured,MarketplaceError,cleanText,slugify,formatCurrency,imageUrl,listingUrl,
     listPublic,listPublicPage,getPublicListing,createListing,manageListing,uploadImage,addListingImage,addListingImages,createReport,
-    signIn,signOut,requireAdmin,listAdmin,updateListing,deleteListing,deleteListingImage,requestSeoSync,
+    signIn,signOut,requireAdmin,listAdmin,updateListing,deleteListing,deleteListingImage,appendAdminListingImages,requestSeoSync,
     listAdminPage,adminCounts,getAdminListing,applyAdminAction,resolveAdminReports
   };
 })();

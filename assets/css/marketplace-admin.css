@@ -26,3 +26,5 @@
 
 /* Phase 1: clear data-quality warnings in the moderation queue. */
 .admin-quality-notes{display:block;margin-top:6px;padding:5px 8px;border-left:3px solid #b9843b;border-radius:3px;background:#fff7e9;color:#754713;font-size:.75rem;line-height:1.4;max-width:420px;white-space:normal;}
+
+.admin-image-upload-panel{display:grid;gap:8px;margin:12px 0 18px;padding:14px;border:1px solid #dfe4ea;border-radius:10px;background:#f8fafc}.admin-image-upload-panel label{font-weight:700;font-size:.875rem}.admin-image-upload-panel input[type=file]{width:100%;font:inherit;font-size:.875rem}.admin-image-upload-panel small{color:var(--muted)}.admin-image-upload-panel .btn{justify-self:start}
