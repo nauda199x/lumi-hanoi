@@ -167,3 +167,19 @@ test('bump uses admin RPC only for live listings, with a version check and no co
   assert.equal(rejected.success.length,0);
   assert.match(rejected.failed[0].message,/Tin đã thay đổi/);
 });
+
+
+test('pin is a single admin RPC with optimistic version check',async()=>{
+  const id='f33e73e5-3772-4e5d-92c7-210dd28b8b93';
+  const row={id,status:'approved',contact_public:true,updated_at:'2026-09-01T00:00:00Z'};
+  const f=fixture({handler:({url})=>({rows:url.pathname.endsWith('/pin_marketplace_listing')?id:[]})});
+  const result=await f.api.applyAdminAction([row],'feature');
+  assert.deepEqual(Array.from(result.success),[id]);
+  const calls=f.calls.filter(call=>call.options.method==='POST');
+  assert.equal(calls.length,1);
+  assert.equal(calls[0].url.pathname,'/rest/v1/rpc/pin_marketplace_listing');
+  assert.deepEqual(JSON.parse(calls[0].options.body),{target_listing_id:id,expected_updated_at:row.updated_at});
+  await assert.rejects(f.api.applyAdminAction([row,{...row,id:'other'}],'feature'),/Chỉ ghim một tin/);
+  const pending=await f.api.applyAdminAction([{...row,status:'pending'}],'feature');
+  assert.equal(pending.failed.length,1);
+});

@@ -16,7 +16,7 @@ test('page 2 reads exactly ten records with an exact total and stable order',asy
   const c=client();const result=await c.api.listPublicPage('sale',{},2);const r=c.request();
   assert.equal(result.total,56);assert.equal(r.url.searchParams.get('limit'),'10');assert.equal(r.url.searchParams.get('offset'),'10');
   assert.equal(r.options.headers.Prefer,'count=exact');assert.equal(r.url.searchParams.get('status'),'eq.approved');
-  assert.equal(r.url.searchParams.get('order'),'feed_at.desc,created_at.desc,id.desc');
+  assert.equal(r.url.searchParams.get('order'),'is_featured.desc,feed_at.desc,created_at.desc,id.desc');
   assert.ok(!r.url.searchParams.get('select').includes('description'));
 });
 test('all filters reach the server before pagination, including exact 4PN',async()=>{
@@ -29,7 +29,7 @@ test('all filters reach the server before pagination, including exact 4PN',async
 test('five sort choices use deterministic database ordering; untrusted order ignored',async()=>{
   for(const [sort,first] of Object.entries({newest:'feed_at.desc',price_asc:'price_vnd.asc',price_desc:'price_vnd.desc',area_asc:'area_sqm.asc',area_desc:'area_sqm.desc',injection:'feed_at.desc'})){
     const c=client();await c.api.listPublicPage('sale',{sort});const order=c.request().url.searchParams.get('order');
-    assert.ok(order.startsWith(first));assert.ok(order.endsWith('id.desc'));
+    assert.ok(order.startsWith('is_featured.desc,'+first));assert.ok(order.endsWith('id.desc'));
   }
 });
 test('keyword grammar and wildcards are quoted, never new filters',async()=>{
@@ -41,11 +41,11 @@ test('out of range response retains total so a deleted last page can recover',as
   const c=client({status:416,total:5,rows:{code:'PGRST103'}});const r=await c.api.listPublicPage('sale',{},99);
   assert.equal(r.total,5);assert.equal(r.rows.length,0);
 });
-test('abort signal is forwarded and legacy rental ranking remains unchanged',async()=>{
+test('abort signal is forwarded and legacy rental ranking also honors pin and bump',async()=>{
   const c=client({status:200,total:0,rows:[]});const signal=new AbortController().signal;
   await c.api.listPublicPage('sale',{},1,{signal});assert.equal(c.request().options.signal,signal);
   await c.api.listPublic('rent',{}, {signal});const p=c.request().url.searchParams;
-  assert.equal(p.get('listing_type'),'eq.rent');assert.equal(p.get('order'),'is_featured.desc,sort_priority.desc,approved_at.desc');
+  assert.equal(p.get('listing_type'),'eq.rent');assert.equal(p.get('order'),'is_featured.desc,feed_at.desc,created_at.desc,id.desc');
   assert.equal(c.request().options.signal,signal);
 });
 

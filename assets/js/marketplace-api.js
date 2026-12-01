@@ -112,7 +112,7 @@
       select:"id,slug,listing_code,listing_type,title,description,poster_name,contact_phone,phase,tower,bedroom_count,unit_type,area_sqm,price_vnd,furnishing,floor_label,available_from,is_featured,approved_at,expires_at,created_at,listing_images(id,storage_path,sort_order,alt_text)",
       listing_type:`eq.${type}`,
       status:"eq.approved",
-      order:"is_featured.desc,sort_priority.desc,approved_at.desc",
+      order:"is_featured.desc,feed_at.desc,created_at.desc,id.desc",
       limit:"120"
     };
     if(filters.phase)params.phase=`eq.${filters.phase}`;
@@ -138,7 +138,7 @@
     const params={
       select:"id,slug,listing_type,title,poster_name,contact_phone,phase,tower,unit_type,area_sqm,price_vnd,furnishing,floor_label,is_featured,approved_at,created_at,listing_images(storage_path,sort_order,alt_text)",
       listing_type:`eq.${type==="rent"?"rent":"sale"}`,status:"eq.approved",
-      order:orders[filters.sort]||orders.newest,limit:"10",
+      order:`is_featured.desc,${orders[filters.sort]||orders.newest}`,limit:"10",
       offset:String((Math.max(1,Math.min(100000,Math.floor(Number(page)||1)))-1)*10)
     };
     if(filters.phase)params.phase=`eq.${cleanText(filters.phase,40)}`;
@@ -331,6 +331,7 @@
   const applyAdminAction=async(items,action,{onProgress,rejectionReason,rejectionNote}={})=>{
     if(!Array.isArray(items)||!items.length||items.length>100)throw new MarketplaceError("Chọn từ 1 đến 100 tin trên trang hiện tại.",400);
     if(!["approve","hide","reject","done","feature","unfeature","bump"].includes(action))throw new MarketplaceError("Thao tác không hợp lệ.",400);
+    if(action==="feature"&&items.length!==1)throw new MarketplaceError("Chỉ ghim một tin mỗi lần.",400);
     const moderationReasons=new Set(["price_bait","wrong_images","multiple_listings","inconsistent_info","duplicate","unavailable","unverifiable","other"]);
     const cleanReason=cleanText(rejectionReason,40),cleanNote=cleanText(rejectionNote,500)||null;
     if(action==="reject"&&!moderationReasons.has(cleanReason))throw new MarketplaceError("Vui lòng chọn lý do từ chối.",400);
@@ -344,15 +345,18 @@
       try{
         if(!row.updated_at)throw new MarketplaceError("Cần tải lại tin trước khi thao tác.",409);
         if(action==="approve"&&!row.contact_public)throw new MarketplaceError("Người đăng chưa đồng ý công khai liên hệ.",400);
-        if(action==="feature"&&(row.status!=="approved"||(row.expires_at&&new Date(row.expires_at)<=new Date())))throw new MarketplaceError("Chỉ ghim tin đang hiển thị.",400);
-        if(action==="bump"){
+        if(action==="feature"&&(row.status!=="approved"||!row.contact_public||(row.expires_at&&new Date(row.expires_at)<=new Date())))throw new MarketplaceError("Chỉ ghim tin đang hiển thị.",400);
+        if(action==="feature"){
+          const pinnedId=await request(restPath("rpc/pin_marketplace_listing"),{method:"POST",token:session.access_token,body:{target_listing_id:row.id,expected_updated_at:row.updated_at}});
+          if(pinnedId!==row.id)throw new MarketplaceError("Tin đã thay đổi hoặc ngừng hiển thị. Tải lại để kiểm tra.",409);
+        }else if(action==="bump"){
           if(row.status!=="approved"||!row.contact_public||(row.expires_at&&new Date(row.expires_at)<=new Date()))throw new MarketplaceError("Chỉ đẩy được tin đang hiển thị.",400);
           const bumpedId=await request(restPath("rpc/bump_marketplace_listing"),{
             method:"POST",token:session.access_token,body:{target_listing_id:row.id,expected_updated_at:row.updated_at}
           });
           if(bumpedId!==row.id)throw new MarketplaceError("Tin đã thay đổi hoặc ngừng hiển thị. Tải lại để kiểm tra.",409);
         }else{
-          const patches={approve:{status:"approved",approved_at:row.approved_at||stamp,expires_at:expiry,moderation_reason:null,moderation_note:null,rejected_at:null},hide:{status:"expired",expires_at:stamp,is_featured:false,sort_priority:0},reject:{status:"rejected",is_featured:false,sort_priority:0,moderation_reason:cleanReason,moderation_note:cleanNote,rejected_at:stamp},done:{status:row.listing_type==="rent"?"rented":"sold",is_featured:false,sort_priority:0},feature:{is_featured:true,sort_priority:100},unfeature:{is_featured:false,sort_priority:0}};
+          const patches={approve:{status:"approved",approved_at:row.approved_at||stamp,expires_at:expiry,moderation_reason:null,moderation_note:null,rejected_at:null},hide:{status:"expired",expires_at:stamp,is_featured:false,sort_priority:0},reject:{status:"rejected",is_featured:false,sort_priority:0,moderation_reason:cleanReason,moderation_note:cleanNote,rejected_at:stamp},done:{status:row.listing_type==="rent"?"rented":"sold",is_featured:false,sort_priority:0},unfeature:{is_featured:false,sort_priority:0}};
           const changed=await request(restPath("listings",{id:`eq.${row.id}`,updated_at:`eq.${row.updated_at}`,select:"id"}),{method:"PATCH",body:patches[action],token:session.access_token,headers:{Prefer:"return=representation"}});
           if(!Array.isArray(changed)||changed.length!==1)throw new MarketplaceError("Tin đã thay đổi. Tải lại để kiểm tra.",409);
         }

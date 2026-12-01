@@ -130,7 +130,7 @@
   const perform=async(items,action)=>{
     if(busy||loading||!items.length)return;
     const count=items.length;
-    const labels={approve:['Duyệt / gia hạn tin',`Công khai ${count} tin và đặt thời hạn mới ${Number(api.config.listingLifetimeDays||45)} ngày kể từ hôm nay.`, 'Duyệt / gia hạn'],hide:['Ẩn tin đăng',`Ẩn ${count} tin khỏi danh sách công khai. Có thể duyệt lại khi cần.`, 'Ẩn tin'],reject:['Từ chối tin đăng',`Chuyển ${count} tin sang trạng thái từ chối.`, 'Từ chối'],done:['Đánh dấu đã giao dịch',`${count} tin sẽ được chuyển sang Đã bán hoặc Đã cho thuê theo loại giao dịch và ngừng hiển thị.`, 'Đã giao dịch'],feature:['Ghim tin',`Ưu tiên ${count} tin đang hiển thị.`, 'Ghim tin'],unfeature:['Bỏ ghim tin',`Bỏ ưu tiên ${count} tin đã chọn.`, 'Bỏ ghim']};
+    const labels={approve:['Duyệt / gia hạn tin',`Công khai ${count} tin và đặt thời hạn mới ${Number(api.config.listingLifetimeDays||45)} ngày kể từ hôm nay.`, 'Duyệt / gia hạn'],hide:['Ẩn tin đăng',`Ẩn ${count} tin khỏi danh sách công khai. Có thể duyệt lại khi cần.`, 'Ẩn tin'],reject:['Từ chối tin đăng',`Chuyển ${count} tin sang trạng thái từ chối.`, 'Từ chối'],done:['Đánh dấu đã giao dịch',`${count} tin sẽ được chuyển sang Đã bán hoặc Đã cho thuê theo loại giao dịch và ngừng hiển thị.`, 'Đã giao dịch'],feature:['Ghim vị trí số 1',`Tin này luôn đứng đầu mục ${items[0].listing_type==='rent'?'Cho thuê':'Mua bán'}. Tin ghim cũ cùng mục (nếu có) sẽ tự bỏ ghim.`, 'Ghim vị trí 1'],unfeature:['Bỏ ghim tin',`Bỏ ưu tiên ${count} tin đã chọn.`, 'Bỏ ghim']};
     const [title,message,submit]=labels[action]||[];
     const flagged=action==='approve'?items.filter(row=>qualityNotes(row).length):[];
     const warnings=flagged.length?` Có ${flagged.length} tin cần xác minh ảnh, nội thất hoặc tiêu đề trước khi công khai. Vui lòng mở tin để kiểm tra và chỉnh sửa nếu cần.`:"";
@@ -146,7 +146,8 @@
       if(result.failed.length){
         const details=result.failed.slice(0,4).map(item=>`${item.code||'Tin đăng'}: ${item.message}`).join(' ');
         status(`Đã xử lý ${result.success.length}/${count} tin. ${result.failed.length} tin chưa thay đổi. ${details}${result.failed.length>4?' Kiểm tra lại các tin còn lại trước khi thử tiếp.':''}`,true);
-      }else if(action==='bump')status('Đã đẩy tin lên đầu mục Mới nhất trên trang công khai.');
+      }else if(action==='bump')status('Đã đẩy tin lên đầu nhóm tin thường; tin ghim vẫn ở vị trí 1.');
+      else if(action==='feature')status('Đã ghim tin ở vị trí số 1. Tin mới và tin đẩy top sẽ nằm bên dưới.');
       else status(`Đã xử lý ${count} tin thành công.`);
     }catch(error){status(error.message,true);}finally{setBusy(false);if(changed)void syncSeo(action==='bump'?'listing_bumped':'admin_bulk_'+action);}
   };
@@ -178,7 +179,7 @@
     const contactCell=el('td');contactCell.append(el('span','admin-person',row.poster_name));
     const phone=el('a','admin-phone',row.contact_phone);phone.href=`tel:${String(row.contact_phone||'').replace(/[^+0-9]/g,'')}`;contactCell.append(phone);
     const state=currentStatus(row),stateCell=el('td'),stack=el('div','admin-status-stack');stack.append(pill(statuses[state]||state,state));
-    if(row.is_featured)stack.append(pill('Đang ghim','featured'));
+    if(row.is_featured&&state==='approved')stack.append(pill('Ghim vị trí 1','featured'));
     if(row.open_reports?.length)stack.append(pill('Có báo cáo','reported'));
     if(state==='rejected'&&row.moderation_reason)stack.append(el('span','admin-moderation-reason',`Lý do: ${moderationLabels[row.moderation_reason]||'Khác'}`));
     if(operationErrors.has(row.id))stack.append(el('span','admin-operation-error',`Chưa xử lý: ${operationErrors.get(row.id)}`));
@@ -187,13 +188,16 @@
     const timeCell=el('td'),time=el('div','admin-date',date(row.created_at,true));time.title='Ngày đăng';time.append(el('span','',`Hạn: ${row.expires_at?date(row.expires_at,true):'Chưa đặt'}`));timeCell.append(time);
     if(row.bumped_at)time.append(el('span','',`Đẩy top: ${date(row.bumped_at,true)}`));
     const actionCell=el('td'),actions=el('div','admin-row-actions');actions.append(button('Xem / sửa',()=>openEdit(row),'btn btn-small'));
-    if(state==='approved'&&row.contact_public)actions.append(button('↑ Đẩy lên top',()=>perform([row],'bump'),'btn btn-small'));
+    if(state==='approved'&&row.contact_public){
+      actions.append(button(row.is_featured?'Bỏ ghim':'📌 Ghim top 1',()=>perform([row],row.is_featured?'unfeature':'feature'),'btn btn-small'));
+      if(!row.is_featured)actions.append(button('↑ Đẩy lên top',()=>perform([row],'bump'),'btn btn-small'));
+    }
     if(state==='pending')actions.append(button('Duyệt',()=>perform([row],'approve'),'btn btn-small btn-primary'));
     const menu=el('details','admin-menu'),summary=el('summary','','⋯');summary.setAttribute('aria-label',`Thao tác tin ${row.listing_code}`);
     summary.addEventListener('click',event=>{if(busy||loading){event.preventDefault();return;}root.querySelectorAll('.admin-menu[open]').forEach(other=>{if(other!==menu)other.open=false;});});
     const panel=el('div','admin-menu-panel');
     const menuAction=(text,action,danger=false)=>{const node=button(text,()=>{menu.open=false;perform([row],action);},danger?'danger-text':'');panel.append(node);};
-    if(state==='approved'){const link=el('a','','Mở tin công khai ↗');link.href=api.listingUrl(row);link.target='_blank';link.rel='noopener';panel.append(link);menuAction('Gia hạn tin','approve');menuAction(row.is_featured?'Bỏ ghim':'Ghim tin',row.is_featured?'unfeature':'feature');menuAction(row.listing_type==='rent'?'Đã cho thuê':'Đã bán','done');menuAction('Ẩn tin','hide');}
+    if(state==='approved'){const link=el('a','','Mở tin công khai ↗');link.href=api.listingUrl(row);link.target='_blank';link.rel='noopener';panel.append(link);menuAction('Gia hạn tin','approve');menuAction(row.listing_type==='rent'?'Đã cho thuê':'Đã bán','done');menuAction('Ẩn tin','hide');}
     else if(state!=='pending')menuAction('Duyệt / hiển thị lại','approve');
     if(state==='pending')menuAction('Từ chối','reject');
     panel.append(button('Xóa vĩnh viễn',()=>{menu.open=false;deleteAndReload(row);},'danger-text'));

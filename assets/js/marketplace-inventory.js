@@ -124,6 +124,7 @@
       media.append(image,el("span","inventory-image-count","Ảnh dự án (tham khảo)"));
     }
     const info=el("div","inventory-info");
+    if(listing.is_featured)info.append(el("span","listing-badge listing-badge--featured","📌 Tin ghim"));
     const place=[listing.phase,listing.tower].filter(Boolean).join(" · ");
     if(place){const location=el("p","inventory-location");location.title=place;location.append(icon("pin"),el("span","",place));info.append(location);}
     const heading=el("h3");const title=el("a","",listing.title||"Xem căn hộ");title.href=url;title.title=listing.title||"";heading.append(title);info.append(heading);

@@ -52,10 +52,11 @@ def is_current(listing: dict, now: datetime) -> bool:
 
 def choose(listings: list[dict], kind: str, now: datetime) -> list[dict]:
     rows = [row for row in listings if row.get("listing_type") == kind and is_current(row, now)]
-    # Prioritize recently approved, genuinely available inventory, not old clickbait.
+    # Pin first; then respect the current feed order for ordinary listings.
     rows.sort(
         key=lambda row: (
-            str(row.get("approved_at") or row.get("created_at") or ""),
+            bool(row.get("is_featured")),
+            str(row.get("feed_at") or row.get("approved_at") or row.get("created_at") or ""),
             str(row.get("id") or ""),
         ),
         reverse=True,

@@ -77,7 +77,7 @@ def fetch_approved() -> list[dict]:
             "listing_images(id,storage_path,sort_order,alt_text)"
         ),
         "status": "eq.approved",
-        "order": "is_featured.desc,sort_priority.desc,approved_at.desc",
+        "order": "is_featured.desc,feed_at.desc,created_at.desc,id.desc",
         "limit": "1000",
     }
     url = f"{base}/rest/v1/listings?{urllib.parse.urlencode(params)}"

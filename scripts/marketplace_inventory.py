@@ -59,6 +59,8 @@ def render_row(g, listing, index=0):
     media += '<span class="inventory-status">' + ("CHO THUÊ" if rental else "MUA BÁN") + '</span>'
     place = " · ".join(str(listing[k]) for k in ("phase", "tower") if listing.get(k))
     info = f'<p class="inventory-location" title="{esc(place)}">{icon("pin")}<span>{esc(place)}</span></p>' if place else ""
+    if listing.get("is_featured"):
+        info += '<span class="listing-badge listing-badge--featured">📌 Tin ghim</span>'
     info += f'<h3><a href="{url}" title="{title}">{title}</a></h3>'
     specs = [("area", f'{g.format_area(listing["area_sqm"])} m²' if g.numeric(listing.get("area_sqm")) else ""),
              ("bed", g.clean(listing.get("unit_type"))),
@@ -190,6 +192,7 @@ def sync_inventory(g, rows, listing_type="sale"):
         feed = row.get("feed_at") or row.get("approved_at") or created
         earliest = datetime.min.replace(tzinfo=timezone.utc)
         return (
+            bool(row.get("is_featured")),
             datetime.fromisoformat(feed) if feed else earliest,
             datetime.fromisoformat(created) if created else earliest,
             row.get("id") or "",
