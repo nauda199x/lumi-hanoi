@@ -497,13 +497,6 @@
       "src": "/assets/media/listing-thumbnails/19d6e1f7004cc8e0c766846323dee886.webp",
       "width": 800
     },
-    "https://salsyqatlzapnzbcnnsr.supabase.co/storage/v1/object/public/listing-images/pending/b10c0f20-b240-4fab-aacf-8ddc8e40f07a/01-e4558b19-6422-409d-a5c0-3f2b0736b8f5.jpg": {
-      "bytes": 50482,
-      "height": 600,
-      "source_bytes": 217548,
-      "src": "/assets/media/listing-thumbnails/8a8b7c3379472c99faf9c40f50690516.webp",
-      "width": 800
-    },
     "https://salsyqatlzapnzbcnnsr.supabase.co/storage/v1/object/public/listing-images/pending/b63f2576-3f37-45c6-ad36-41b7bf860149/01.jpg": {
       "bytes": 64748,
       "height": 600,
@@ -524,6 +517,13 @@
       "source_bytes": 99095,
       "src": "/assets/media/listing-thumbnails/a78791a8bc0603d44ff6d2e72375ccad.webp",
       "width": 449
+    },
+    "https://salsyqatlzapnzbcnnsr.supabase.co/storage/v1/object/public/listing-images/pending/be0ee4fa-d04d-40e9-aca8-cd2aa5e27c77/01-dc95b72a-f222-4cfb-9241-4703413a1003.jpeg": {
+      "bytes": 28680,
+      "height": 800,
+      "source_bytes": 85179,
+      "src": "/assets/media/listing-thumbnails/0b39c1a5c4a5d7a8431c4467a06f00ce.webp",
+      "width": 600
     },
     "https://salsyqatlzapnzbcnnsr.supabase.co/storage/v1/object/public/listing-images/pending/bf6cc010-40ac-4c60-b15a-3e1ee8250a0e/01-3f363d76-b18c-43c9-bcd0-844b30b6d483.jpg": {
       "bytes": 26306,
