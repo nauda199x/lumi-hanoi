@@ -91,13 +91,6 @@
       "src": "/assets/media/listing-thumbnails/9eca23d8cd34ad79fe125e4434c7b437.webp",
       "width": 800
     },
-    "https://salsyqatlzapnzbcnnsr.supabase.co/storage/v1/object/public/listing-images/pending/565611db-afa1-4cb0-8fd9-c21076de1ed5/01-4604404b-3bbb-4366-ade0-5174ce72001a.jpg": {
-      "bytes": 28224,
-      "height": 800,
-      "source_bytes": 82576,
-      "src": "/assets/media/listing-thumbnails/17bc38c84dc89fa39db6479ac40c5b53.webp",
-      "width": 600
-    },
     "https://salsyqatlzapnzbcnnsr.supabase.co/storage/v1/object/public/listing-images/pending/57016696-553c-4206-8b27-31821f13fc93/listing-01.jpg": {
       "bytes": 38636,
       "height": 800,
