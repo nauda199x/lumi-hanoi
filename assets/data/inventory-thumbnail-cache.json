@@ -77,13 +77,6 @@
       "src": "/assets/media/listing-thumbnails/475ab48ef0e92c80367a46ade5939bef.webp",
       "width": 450
     },
-    "https://salsyqatlzapnzbcnnsr.supabase.co/storage/v1/object/public/listing-images/pending/4c2f4b6d-47b5-4b6e-8c81-fbd7058cd74c/01.jpg": {
-      "bytes": 31498,
-      "height": 599,
-      "source_bytes": 79656,
-      "src": "/assets/media/listing-thumbnails/9eca23d8cd34ad79fe125e4434c7b437.webp",
-      "width": 800
-    },
     "https://salsyqatlzapnzbcnnsr.supabase.co/storage/v1/object/public/listing-images/pending/57016696-553c-4206-8b27-31821f13fc93/listing-01.jpg": {
       "bytes": 38636,
       "height": 800,
@@ -126,13 +119,6 @@
       "src": "/assets/media/listing-thumbnails/497ff10114e6789bbbd2a9f77d22d4f7.webp",
       "width": 800
     },
-    "https://salsyqatlzapnzbcnnsr.supabase.co/storage/v1/object/public/listing-images/pending/80e1cc5a-fb44-4083-9034-112aed5aadfd/01.jpg": {
-      "bytes": 33194,
-      "height": 800,
-      "source_bytes": 163059,
-      "src": "/assets/media/listing-thumbnails/8d63f250138f41832f5599917f0efbaf.webp",
-      "width": 600
-    },
     "https://salsyqatlzapnzbcnnsr.supabase.co/storage/v1/object/public/listing-images/pending/85fbe408-55e5-47b7-b3f0-4202c975ff38/01-ffcaadfb-8363-4ff2-86fd-a628c9f896c7.jpg": {
       "bytes": 44300,
       "height": 600,
@@ -166,20 +152,6 @@
       "height": 600,
       "source_bytes": 147412,
       "src": "/assets/media/listing-thumbnails/0a44623140f3fec01fd96623d801d40d.webp",
-      "width": 800
-    },
-    "https://salsyqatlzapnzbcnnsr.supabase.co/storage/v1/object/public/listing-images/pending/a6c3b6d8-f3d8-4772-8ecd-145fd1d8f5d0/01.jpg": {
-      "bytes": 68840,
-      "height": 800,
-      "source_bytes": 284995,
-      "src": "/assets/media/listing-thumbnails/f8aa698ea6de0e62bcb0f2d1e3280723.webp",
-      "width": 600
-    },
-    "https://salsyqatlzapnzbcnnsr.supabase.co/storage/v1/object/public/listing-images/pending/b63f2576-3f37-45c6-ad36-41b7bf860149/01.jpg": {
-      "bytes": 64748,
-      "height": 600,
-      "source_bytes": 249015,
-      "src": "/assets/media/listing-thumbnails/7dea9b48e5663207ab6b90c45da9dc65.webp",
       "width": 800
     },
     "https://salsyqatlzapnzbcnnsr.supabase.co/storage/v1/object/public/listing-images/pending/b809feec-5b93-4661-b675-390e6f44637d/01-9b4f588c-f378-454e-b711-00896a731712.jpg": {
