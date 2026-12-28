@@ -1,5 +1,12 @@
 {
   "items": {
+    "https://salsyqatlzapnzbcnnsr.supabase.co/storage/v1/object/public/listing-images/pending/0b97067c-c568-4742-816e-241e70c8c7df/01-61ce55ef-11d6-41f0-98e8-ceda64aaf3f6.jpg": {
+      "bytes": 26354,
+      "height": 800,
+      "source_bytes": 64679,
+      "src": "/assets/media/listing-thumbnails/57e51a3a930bf53f8d3c03e198335e67.webp",
+      "width": 600
+    },
     "https://salsyqatlzapnzbcnnsr.supabase.co/storage/v1/object/public/listing-images/pending/0d73440a-7b40-44c2-8142-d399e542dbb1/01-602ba64d-5523-4b7d-bdcc-85cdee549d98.jpg": {
       "bytes": 26066,
       "height": 600,
