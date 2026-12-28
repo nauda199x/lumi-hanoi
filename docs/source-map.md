@@ -94,3 +94,11 @@ the actual transaction date rather than frozen into the editorial copy.
 - Detailed source-to-asset mapping: [handover-photos-20260907.md](handover-photos-20260907.md). Original compositions are preserved; WebP derivatives only resize and compress.
 - Capture dates and tower/phase attributions are unverified. The editorial update date is not a photo capture date, and the images do not establish whole-project handover or amenity opening.
 - Construction-status reference: https://www.capitaland.com/sites/lumihanoi/vn/progress/, reviewed 2026-09-07, latest entry observed July 2026.
+
+## SMC2 electric bus article — 2026-12-28
+
+- Article: `/tin-tuc/xe-buyt-dien-smc2-lumi-hanoi-vuon-nhat/`.
+- Facts: Vinhomes Smart City management notice 1131/2026/TB-VHSMC dated 2026-12-26 and its appendix. Page 1 read from a repost: https://www.facebook.com/groups/1672614726317435/posts/4758256531086557/ ; schedule cross-checked with https://tdp17-sakura.io.vn/tin/thong-bao-duy-tri-dich-vu-vinbus-noi-khu-mien-phi-nam-2027-va-bo-sung-tuyen-smc2 (accessed 2026-12-28).
+- Old SMC02 route: https://vinbus.vn/vinbus-chinh-thuc-van-hanh-tuyen-xe-buyt-dien-smc02-tai-kdt-smart-city
+- Images: appendix scan supplied by the site owner; summary graphic made for this article over an existing `real-2026` photo; hero from `real-2026`.
+- Not confirmed: stops, departure times, eligibility of Lumi residents for free rides.
