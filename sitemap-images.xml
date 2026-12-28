@@ -456,4 +456,8 @@
       <image:loc>https://lumi-hanoi.com/assets/media/real-2026/lumi-billiards-thuc-te-1200.webp</image:loc>
     </image:image>
   </url>
+  <url>
+    <loc>https://lumi-hanoi.com/tin-tuc/xe-buyt-dien-smc2-lumi-hanoi-vuon-nhat/</loc>
+    <image:image><image:loc>https://lumi-hanoi.com/assets/media/news/xe-buyt-dien-smc2-lumi-hanoi-vuon-nhat.webp</image:loc></image:image>
+  </url>
 </urlset>
