@@ -460,4 +460,37 @@
     <loc>https://lumi-hanoi.com/tin-tuc/xe-buyt-dien-smc2-lumi-hanoi-vuon-nhat/</loc>
     <image:image><image:loc>https://lumi-hanoi.com/assets/media/news/xe-buyt-dien-smc2-lumi-hanoi-vuon-nhat.webp</image:loc></image:image>
   </url>
+  <url>
+    <loc>https://lumi-hanoi.com/mat-bang-lumi-hanoi/shop-chan-de-lumi-hanoi/</loc>
+    <image:image>
+      <image:loc>https://lumi-hanoi.com/assets/media/floor-plans/shop-chan-de/vi-tri-shop-9-toa.svg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://lumi-hanoi.com/assets/media/floor-plans/shop-chan-de/s1-tang-1.svg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://lumi-hanoi.com/assets/media/floor-plans/shop-chan-de/s2-tang-1.svg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://lumi-hanoi.com/assets/media/floor-plans/shop-chan-de/s3-tang-1.svg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://lumi-hanoi.com/assets/media/floor-plans/shop-chan-de/s5-tang-1.svg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://lumi-hanoi.com/assets/media/floor-plans/shop-chan-de/s6-tang-1.svg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://lumi-hanoi.com/assets/media/floor-plans/shop-chan-de/p1-tang-1.svg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://lumi-hanoi.com/assets/media/floor-plans/shop-chan-de/p2-tang-1.svg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://lumi-hanoi.com/assets/media/floor-plans/shop-chan-de/e1-tang-1.svg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://lumi-hanoi.com/assets/media/floor-plans/shop-chan-de/e2-tang-1.svg</image:loc>
+    </image:image>
+  </url>
 </urlset>

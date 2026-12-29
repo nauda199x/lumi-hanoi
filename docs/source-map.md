@@ -102,3 +102,10 @@ the actual transaction date rather than frozen into the editorial copy.
 - Old SMC02 route: https://vinbus.vn/vinbus-chinh-thuc-van-hanh-tuyen-xe-buyt-dien-smc02-tai-kdt-smart-city
 - Images: appendix scan supplied by the site owner; summary graphic made for this article over an existing `real-2026` photo; hero from `real-2026`.
 - Not confirmed: stops, departure times, eligibility of Lumi residents for free rides.
+
+## Shop podium floor plans — 2026-12-29
+
+- Page: `/mat-bang-lumi-hanoi/shop-chan-de-lumi-hanoi/`; data: `assets/data/shop-podium.json`; drawings: `assets/media/floor-plans/shop-chan-de/`.
+- Source: "Lumi & Senique Shop - Sales Briefing", 21/02/2025, read at https://www.scribd.com/document/875069284/2025-02-21-Lumi-Senique-Shop-Sales-Briefing . Unit codes, NFA and GFA are transcribed; the drawings are redrawn as SVG, with no source images copied.
+- P1.TMDV-01: the source table gives GFA 155.9 m², the plan label gives 168.2 m². The page uses 168.2 and flags the conflict.
+- Door positions are not drawn. The 10 m scale is estimated from unit areas.
