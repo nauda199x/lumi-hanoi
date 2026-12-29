@@ -39,7 +39,7 @@
         const value=source.get(key);
         if(value&&/^[\p{L}0-9_./~ -]{1,130}$/u.test(value))url.searchParams.set(key,value);
       }
-      link.href=url.pathname+url.search;
+      link.href=url.pathname+url.search+url.hash;
     });
   };
   document.addEventListener("click",event=>{

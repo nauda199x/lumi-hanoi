@@ -9,7 +9,7 @@ import generate_marketplace_seo as gen
 import generate_sale_tower_seo as sale
 
 CSS='<link rel="stylesheet" href="/assets/css/marketplace-conversion.css?v=20260910-3f">'
-JS='<script src="/assets/js/marketplace-conversion.js?v=20261116-rental1" defer></script>'
+JS='<script src="/assets/js/marketplace-conversion.js?v=20261229-hash1" defer></script>'
 START='<!-- MARKETPLACE-CONVERSION:START -->'; END='<!-- MARKETPLACE-CONVERSION:END -->'
 DETAIL_START='<!-- MARKETPLACE-CONVERSION:DETAIL-START -->'; DETAIL_END='<!-- MARKETPLACE-CONVERSION:DETAIL-END -->'
 FLOOR_START='<!-- MARKETPLACE-CONVERSION:FLOOR-START -->'; FLOOR_END='<!-- MARKETPLACE-CONVERSION:FLOOR-END -->'
@@ -40,7 +40,7 @@ RENTAL_CATEGORY = {f'cho-thue-can-ho-{n}-phong-ngu-lumi-hanoi': f'{n}PN' for n i
 def renter_link(slug):
     if slug not in ('cho-thue-lumi-hanoi', *RENTAL_CATEGORY):
         return ''
-    query = '?' + urlencode({'loai': RENTAL_CATEGORY[slug]}) if slug in RENTAL_CATEGORY else ''
+    query = '#' + urlencode({'loai': RENTAL_CATEGORY[slug]}) if slug in RENTAL_CATEGORY else ''
     return f'<a class="mp-conversion-link mp-conversion-link--primary" href="/tim-can-thue-lumi/{query}" data-rental-agent-link data-conversion-action="rental_agent_open">Tìm căn theo nhu cầu</a>'
 
 def strip(kind, slug):
@@ -72,7 +72,7 @@ def enhance_details():
             phone=re.sub(r'[^0-9]', '', phone_match.group(1)) if phone_match else ''
             if root_name == RENTAL_HUB and phone in {'0977923284', '84977923284', '0084977923284'}:
                 query=gen.esc(urlencode({'can': path.parent.name}))
-                cta=f'<a class="mp-conversion-link mp-conversion-link--primary" href="/tim-can-thue-lumi/?{query}" data-rental-agent-link data-conversion-action="rental_agent_viewing">Yêu cầu hẹn xem</a>'
+                cta=f'<a class="mp-conversion-link mp-conversion-link--primary" href="/tim-can-thue-lumi/#{query}" data-rental-agent-link data-conversion-action="rental_agent_viewing">Yêu cầu hẹn xem</a>'
                 body=body.replace('</div>', cta+'</div>')
             block=DETAIL_START+'\n'+body+'\n'+DETAIL_END
             if DETAIL_START in raw and DETAIL_END in raw:raw=marked(raw,DETAIL_START,DETAIL_END,body)
