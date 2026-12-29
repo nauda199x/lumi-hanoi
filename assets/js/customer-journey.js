@@ -62,7 +62,7 @@
     };
 
     const overview=ensureTopLink('/tong-quan-lumi-hanoi/','Tổng quan');
-    const floor=ensureTopLink('/mat-bang-lumi-hanoi/','Mặt bằng');
+    const floor=dropdown('Mặt bằng')||ensureTopLink('/mat-bang-lumi-hanoi/','Mặt bằng');
     const amenities=ensureTopLink('/tien-ich-lumi-hanoi/','Tiện ích');
     const progress=ensureTopLink('/tien-do-lumi-hanoi/','Tiến độ');
     const news=ensureTopLink('/tin-tuc/','Tin tức');
@@ -91,7 +91,7 @@
         if(target==='/'?path==='/':path===target)link.setAttribute('aria-current','page');
       }catch{}
     });
-    if(path.startsWith('/mat-bang-lumi-hanoi/'))floor.setAttribute('aria-current','page');
+    if(path.startsWith('/mat-bang-lumi-hanoi/')&&floor.tagName==='A')floor.setAttribute('aria-current','page');
     if(path.startsWith('/tin-tuc/'))news.setAttribute('aria-current','page');
 
     nav.addEventListener('click',event=>{

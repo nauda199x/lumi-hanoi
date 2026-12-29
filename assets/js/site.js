@@ -61,7 +61,7 @@
   if(!document.querySelector('link[data-market-nav-priority]')){
     const marketNavStyles=document.createElement('link');
     marketNavStyles.rel='stylesheet';
-    marketNavStyles.href='/assets/css/nav-marketplace-priority.css?v=20261006-mobilefixed1';
+    marketNavStyles.href='/assets/css/nav-marketplace-priority.css?v=20261229-floorplan1';
     marketNavStyles.dataset.marketNavPriority='true';
     document.head.append(marketNavStyles);
   }
@@ -99,6 +99,29 @@
         transactionLink.after(rentLink);
         makeDropdown('Giao dịch',[transactionLink,rentLink]);
       }
+    }
+    const floorPlanLink=topLevelLink('/mat-bang-lumi-hanoi/');
+    if(floorPlanLink&&!dropdownByLabel('Mặt bằng')){
+      const layoutPaths=['/mat-bang-lumi-hanoi/layout-can-ho-lumi-hanoi/','/layout-can-ho-lumi-signature/','/layout-can-ho-lumi-prestige/'];
+      const shopPath='/mat-bang-lumi-hanoi/shop-chan-de-lumi-hanoi/';
+      const path=location.pathname;
+      const floorPlanItems=[
+        ['Mặt bằng tòa nhà','/mat-bang-lumi-hanoi/#tower-all',path.startsWith('/mat-bang-lumi-hanoi/')&&!layoutPaths.includes(path)&&path!==shopPath],
+        ['Layout căn hộ',layoutPaths[0],layoutPaths.includes(path)],
+        ['Shop thương mại',shopPath,path===shopPath]
+      ];
+      const floorPlanLinks=floorPlanItems.map(([label,href])=>{
+        const link=document.createElement('a');
+        link.href=href;
+        link.textContent=label;
+        if(href.split('#')[0]===path)link.setAttribute('aria-current','page');
+        return link;
+      });
+      floorPlanLink.before(floorPlanLinks[0]);
+      const floorPlanDropdown=makeDropdown('Mặt bằng',floorPlanLinks);
+      floorPlanDropdown.classList.add('nav-floorplan');
+      if(floorPlanItems.some(item=>item[2]))floorPlanDropdown.classList.add('is-current');
+      floorPlanLink.remove();
     }
     const transactionDropdown=[...nav.querySelectorAll('.nav-dropdown')].find(item=>item.querySelector('summary')?.textContent.trim()==='Giao dịch');
     transactionDropdown?.classList.add('nav-market');
@@ -403,7 +426,7 @@ if(document.querySelector('.tower-floor-index')||document.querySelector('[data-f
 (()=>{
   if(location.pathname.startsWith('/admin/')||document.querySelector('script[data-customer-journey-loader]'))return;
   const script=document.createElement('script');
-  script.src='/assets/js/customer-journey.js?v=20260912a';
+  script.src='/assets/js/customer-journey.js?v=20261229a';
   script.async=false;
   script.dataset.customerJourneyLoader='true';
   document.head.append(script);
