@@ -548,3 +548,10 @@ body.lumi-premium-portal{
     z-index:119!important;
   }
 }
+
+/* Mặt bằng: dropdown tòa nhà / layout căn hộ / shop thương mại */
+.nav-floorplan.is-current>summary{
+  background:var(--lumi-accent-soft)!important;
+  color:var(--lumi-accent-dark)!important;
+}
+.floor-route-card{scroll-margin-top:100px}
