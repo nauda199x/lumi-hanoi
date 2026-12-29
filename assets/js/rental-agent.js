@@ -6,6 +6,9 @@
   const base = config.supabaseUrl.replace(/\/$/, "");
   const endpoint = base + "/functions/v1/lumi-rental-agent";
   const params = new URLSearchParams(location.search), attribution = {};
+  // Link nội bộ dùng #can= / #loai= để không sinh URL trùng; link ?can= đã chia sẻ vẫn chạy.
+  const hashParams = new URLSearchParams(location.hash.slice(1));
+  const readParam = (key) => params.get(key) ?? hashParams.get(key);
   const results = $("#results"), picked = $("#picked");
   const fmt = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 });
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh", year: "numeric", month: "2-digit", day: "2-digit" }).format();
@@ -90,10 +93,10 @@
     attribution.utm_source ||= "google";
     if (!params.has("utm_medium")) attribution.utm_medium = "cpc";
   }
-  if (Array.from(fields.unit_type.options).some((option) => option.value === params.get("loai"))) fields.unit_type.value = params.get("loai");
-  const budget = Number(params.get("ngan_sach"));
+  if (Array.from(fields.unit_type.options).some((option) => option.value === readParam("loai"))) fields.unit_type.value = readParam("loai");
+  const budget = Number(readParam("ngan_sach"));
   if (budget >= 1 && budget <= 200) fields.budget.value = budget;
-  const slug = params.get("can");
+  const slug = readParam("can");
   if (slug && /^[a-z0-9-]{8,120}$/.test(slug)) choose(slug, "Căn từ tin anh/chị đang xem", false);
   fields.move_in.min = today;
   contact.viewing_date.min = today;

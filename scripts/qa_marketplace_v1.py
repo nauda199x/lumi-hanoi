@@ -110,7 +110,7 @@ assert 'listing-card--marketplace' in list_js and 'listing-card-gallery-track' i
 assert 'listing-card-poster' in list_js and 'listing-card-action--call' in list_js and 'listing-card-action--zalo' in list_js, "Cards must expose poster and direct contact actions"
 assert 'marketplace-mobile-controls' in list_js and 'marketplace-filter-backdrop' in list_js, "Mobile list needs compact filter controls and bottom sheet"
 assert 'mobileSort' not in list_js and 'filters.sort' not in list_js, "Client-side sorting must not override system ranking"
-assert 'order:"is_featured.desc,sort_priority.desc,approved_at.desc"' in api, "System ranking must keep featured and paid-priority positions first"
+assert 'order:"is_featured.desc,feed_at.desc,created_at.desc,id.desc"' in api, "System ranking must keep the pinned listing first, then newest feed order"
 assert 'marketplace-load-more' in list_js and 'pageSize=()=>mobileQuery.matches?8:10' in list_js, "Long listing sets must progressively reveal cards"
 assert 'pricePerSqm' in list_js and 'timeAgo' in list_js, "Sale cards need price per sqm and listing recency"
 assert 'name="area"' in sale, "Sale inventory keeps the area control"

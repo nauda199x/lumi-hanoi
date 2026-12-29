@@ -103,18 +103,20 @@ function navigationFixture(connection={},readyState='complete'){
   const source=fs.readFileSync(path.join(__dirname,'../assets/js/site.js'),'utf8');
   vm.runInNewContext(source.slice(source.indexOf('/* Small, intent-based navigation hints')),context);
   const link=href=>{const n=new Node('a');n.href=new URL(href,context.location.href).href;n.closest=s=>s==='a[href]'?n:s==='.inventory-tabs'?{}:null;n.contains=other=>other===n;return n;};
-  return {document,window,head,link};
+  // site.js cũng nạp thêm script vào <head>; chỉ đếm gợi ý prefetch.
+  const hints=()=>head.children.filter(n=>n.rel==='prefetch');
+  return {document,window,head,hints,link};
 }
 test('prefetch waits for load, respects slow/data-saving connections and limits documents',async()=>{
   for(const connection of [{saveData:true},{effectiveType:'3g'}]){
-    const f=navigationFixture(connection);await f.document.emit('focusin',{target:f.link('/mat-bang-lumi-hanoi/')});assert.equal(f.head.children.length,0);
+    const f=navigationFixture(connection);await f.document.emit('focusin',{target:f.link('/mat-bang-lumi-hanoi/')});assert.equal(f.hints().length,0);
   }
-  const f=navigationFixture({},'loading');await f.document.emit('focusin',{target:f.link('/mat-bang-lumi-hanoi/')});assert.equal(f.head.children.length,0);
+  const f=navigationFixture({},'loading');await f.document.emit('focusin',{target:f.link('/mat-bang-lumi-hanoi/')});assert.equal(f.hints().length,0);
   await f.window.emit('load');
   for(const href of ['/admin/','/dang-tin-lumi-hanoi/','/mua-ban-lumi-hanoi/?bedroom=2PN','https://example.com/mat-bang-lumi-hanoi/'])await f.document.emit('focusin',{target:f.link(href)});
-  assert.equal(f.head.children.length,0);
+  assert.equal(f.hints().length,0);
   for(const href of ['/mat-bang-lumi-hanoi/','/mat-bang-lumi-hanoi/','/gia-can-ho-lumi-hanoi/','/mua-ban-lumi-hanoi/','/cho-thue-lumi-hanoi/'])await f.document.emit('focusin',{target:f.link(href)});
-  assert.equal(f.head.children.length,3);assert.ok(f.head.children.every(n=>n.rel==='prefetch'&&n.as==='document'));
+  assert.equal(f.hints().length,3);assert.ok(f.hints().every(n=>n.as==='document'));
 });
 test('tab navigation stays native and clears loading when returning with browser Back',async()=>{
   const f=navigationFixture(),link=f.link('/cho-thue-lumi-hanoi/');
