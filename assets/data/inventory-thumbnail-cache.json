@@ -14,13 +14,6 @@
       "src": "/assets/media/listing-thumbnails/e4f8dde5864b4c6a1f2ae7a87e272803.webp",
       "width": 800
     },
-    "https://salsyqatlzapnzbcnnsr.supabase.co/storage/v1/object/public/listing-images/pending/22b540cf-74f4-4e00-a176-5b7eb021fd85/01-1e79be54-0f84-443c-bc9b-99e58a8f2424.jpg": {
-      "bytes": 92308,
-      "height": 487,
-      "source_bytes": 118519,
-      "src": "/assets/media/listing-thumbnails/9cd791a201c8e63d36acf98ecb15392a.webp",
-      "width": 800
-    },
     "https://salsyqatlzapnzbcnnsr.supabase.co/storage/v1/object/public/listing-images/pending/2357aafd-cab7-4b12-8955-574b3cadb6cb/01-3390ac18-8819-495e-841e-004b5f66cb15.jpg": {
       "bytes": 30054,
       "height": 800,
@@ -68,13 +61,6 @@
       "height": 598,
       "source_bytes": 182629,
       "src": "/assets/media/listing-thumbnails/959c3abb7570a1ff8060f3aa4ce3ee59.webp",
-      "width": 800
-    },
-    "https://salsyqatlzapnzbcnnsr.supabase.co/storage/v1/object/public/listing-images/pending/3b217de8-6fc0-4450-99de-1681824fc40f/01-ce3a75df-f23c-4333-967b-68a23c66866f.webp": {
-      "bytes": 51008,
-      "height": 600,
-      "source_bytes": 106740,
-      "src": "/assets/media/listing-thumbnails/c90c3705219267422716513c8bb5a1ac.webp",
       "width": 800
     },
     "https://salsyqatlzapnzbcnnsr.supabase.co/storage/v1/object/public/listing-images/pending/416787ef-0961-401d-ab4a-18f5116a0f94/01-b1964ed0-204a-4ff8-a5dd-1b4ae7c7c8b7.jpg": {
@@ -138,13 +124,6 @@
       "height": 600,
       "source_bytes": 189372,
       "src": "/assets/media/listing-thumbnails/b3d3c3070f4a5275982f181fed9e5468.webp",
-      "width": 800
-    },
-    "https://salsyqatlzapnzbcnnsr.supabase.co/storage/v1/object/public/listing-images/pending/8ede1c80-e93d-4b90-9d33-36ecb5190d1a/01-555f7155-a9fd-4dc7-b60f-026a16e9dfaa.webp": {
-      "bytes": 52180,
-      "height": 600,
-      "source_bytes": 135158,
-      "src": "/assets/media/listing-thumbnails/c9137ce9187aec1e1c1841a85b11d58c.webp",
       "width": 800
     },
     "https://salsyqatlzapnzbcnnsr.supabase.co/storage/v1/object/public/listing-images/pending/97f679e1-134e-4ca5-a351-e8ad1cc681e6/01-5041c2d9-7a5e-4e0d-920d-8438f4cbce4a.jpg": {
